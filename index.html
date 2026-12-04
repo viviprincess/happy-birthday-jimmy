@@ -21,23 +21,23 @@ function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296
 const rnd = (a, b) => a + rand() * (b - a);
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const LIGHT = norm([-0.35, 0.55, 0.78]);
+const mix3 = (a, b, t) => new Array(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return new Array(v[0] / l, v[1] / l, v[2] / l); };
+const cross = (a, b) => new Array(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]);
+const LIGHT = norm(new Array(-0.35, 0.55, 0.78));
 
-const PTS = [], HAIR = [], CONN = [], surfSamples = [];
+const PTS = new Array(), HAIR = new Array(), CONN = new Array(), surfSamples = new Array();
 function put(arr, p, c, v, seed, flag) { arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag); }
 
 function frame(center, axis) {
   const Z = norm(axis);
-  let X = cross([0, 1, 0], Z);
-  if (Math.hypot(X[0], X[1], X[2]) < 1e-3) X =;
+  let X = cross(new Array(0, 1, 0), Z);
+  if (Math.hypot(X[0], X[1], X[2]) < 1e-3) X = new Array(1, 0, 0);
   X = norm(X);
   const Y = cross(Z, X);
   return {
-    pt: p => [center[0] + X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], center[1] + X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], center[2] + X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]],
-    dir: p => [X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]],
+    pt: p => new Array(center[0] + X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], center[1] + X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], center[2] + X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]),
+    dir: p => new Array(X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]),
   };
 }
 
@@ -63,32 +63,32 @@ function petalSurface(o) {
     const sv = v * w;
     const sideAmt = sv * ct - off * st, nAmt = sv * st + off * ct;
     const rad = rr + nr * nAmt, zloc = zz + nz * nAmt, tang = sideAmt + o.bend * uc * uc * o.L;
-    return [ca * rad - sa * tang, sa * rad + ca * tang, zloc];
+    return new Array(ca * rad - sa * tang, sa * rad + ca * tang, zloc);
   }
-  function inner(u) { const i = Math.round(clamp(u, 0, 1) * N), ph = PH[i]; return [-Math.cos(ph) * ca, -Math.cos(ph) * sa, Math.sin(ph)]; }
+  function inner(u) { const i = Math.round(clamp(u, 0, 1) * N), ph = PH[i]; return new Array(-Math.cos(ph) * ca, -Math.cos(ph) * sa, Math.sin(ph)); }
   return { pos, width, inner };
 }
 
 const C = {
-  crimson: [0.82, 0.07, 0.27], pink: [0.95, 0.33, 0.52], pale: [1.0, 0.86, 0.91], deep: [0.46, 0.01, 0.14],
-  nectar: [0.90, 0.82, 0.22], backPink: [0.80, 0.42, 0.55], backGreen: [0.66, 0.70, 0.34],
-  wiltY: [0.88, 0.76, 0.26], wiltP: [0.74, 0.40, 0.50], leafD: [0.10, 0.26, 0.08], leafL: [0.32, 0.52, 0.18],
+  crimson: new Array(0.82, 0.07, 0.27), pink: new Array(0.95, 0.33, 0.52), pale: new Array(1.0, 0.86, 0.91), deep: new Array(0.46, 0.01, 0.14),
+  nectar: new Array(0.90, 0.82, 0.22), backPink: new Array(0.80, 0.42, 0.55), backGreen: new Array(0.66, 0.70, 0.34),
+  wiltY: new Array(0.88, 0.76, 0.26), wiltP: new Array(0.74, 0.40, 0.50), leafD: new Array(0.10, 0.26, 0.08), leafL: new Array(0.32, 0.52, 0.18),
 };
 
 function addPetal(fr, o, mode, nPts, nHair) {
   const S = petalSurface(o);
-  const spots = [];
+  const spots = new Array();
   if (mode !== 'leaf') for (let i = 0; i < (mode === 'lily' ? 110 : 40); i++)
-    spots.push([0.07 + 0.62 * Math.pow(rand(), 1.25), rnd(-0.8, 0.8), rnd(0.004, 0.011) * o.L]);
+    spots.push(new Array(0.07 + 0.62 * Math.pow(rand(), 1.25), rnd(-0.8, 0.8), rnd(0.004, 0.011) * o.L));
   for (let i = 0; i < nPts; i++) {
     const u = Math.pow(rand(), 0.85), v = rnd(-1, 1), av = Math.abs(v);
     const P = S.pos(u, v), e = 0.004;
     const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
-    let nl = norm(cross([Pu[0] - P[0], Pu[1] - P[1], Pu[2] - P[2]], [Pv[0] - P[0], Pv[1] - P[1], Pv[2] - P[2]]));
-    const ni = S.inner(u); if (nl[0] * ni[0] + nl[1] * ni[1] + nl[2] * ni[2] < 0) nl = [-nl[0], -nl[1], -nl[2]];
+    let nl = norm(cross(new Array(Pu[0] - P[0], Pu[1] - P[1], Pu[2] - P[2]), new Array(Pv[0] - P[0], Pv[1] - P[1], Pv[2] - P[2])));
+    const ni = S.inner(u); if (nl[0] * ni[0] + nl[1] * ni[1] + nl[2] * ni[2] < 0) nl = new Array(-nl[0], -nl[1], -nl[2]);
     let n = fr.dir(nl);
     const W = fr.pt(P);
-    let front = n[2] > 0; if (!front) n = [-n[0], -n[1], -n[2]];
+    let front = n[2] > 0; if (!front) n = new Array(-n[0], -n[1], -n[2]);
     let c;
     if (mode === 'leaf') {
       c = mix3(C.leafD, C.leafL, 0.25 + 0.5 * rand() * u); if (av < 0.06) c = mix3(c, C.leafL, 0.6);
@@ -115,19 +115,19 @@ function addPetal(fr, o, mode, nPts, nHair) {
     const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
     let sh = (0.36 + 0.8 * diff) * (0.55 + 0.45 * smooth(0, 0.3, u)) * (0.84 + 0.3 * rand());
     if (rand() < 0.04) sh *= 1.5;
-    c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
-    put(PTS, W, c, [0, 0, 0], rand(), 0);
+    c = new Array(Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh));
+    put(PTS, W, c, new Array(0, 0, 0), rand(), 0);
     if (i % 14 === 0) surfSamples.push(W);
   }
   for (let i = 0; i < nHair; i++) {
     const u = 0.06 + 0.94 * Math.pow(rand(), 0.8), v = rand() < 0.5 ? -1 : 1;
     const P = S.pos(u, v), Q = S.pos(Math.min(1.02, u + 0.03 * rnd(-1, 2)), v * 1.3);
-    let d = norm([Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]);
-    d = norm([d[0] + rnd(-.45, .45), d[1] + rnd(-.45, .45), d[2] + rnd(-.45, .45)]);
+    let d = norm(new Array(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]));
+    d = norm(new Array(d[0] + rnd(-.45, .45), d[1] + rnd(-.45, .45), d[2] + rnd(-.45, .45)));
     const len = o.L * rnd(0.025, 0.075) * (rand() < 0.08 ? 2.2 : 1) * (mode === 'leaf' ? 0.6 : 1);
     const W = fr.pt(P), V = fr.dir(d).map(x => x * len);
-    const base = mode === 'leaf' ? [0.45, 0.6, 0.3] : mode === 'wilt' ? [0.95, 0.88, 0.6] : [0.97, 0.8, 0.86];
-    const tip = mode === 'leaf' ? [0.7, 0.8, 0.55] : [1, 0.95, 0.96];
+    const base = mode === 'leaf' ? new Array(0.45, 0.6, 0.3) : mode === 'wilt' ? new Array(0.95, 0.88, 0.6) : new Array(0.97, 0.8, 0.86);
+    const tip = mode === 'leaf' ? new Array(0.7, 0.8, 0.55) : new Array(1, 0.95, 0.96);
     const seed = rand();
     put(HAIR, W, base, V, seed, 0); put(HAIR, W, tip, V, seed, 1);
   }
@@ -150,21 +150,21 @@ function addStamens(fr, L) {
     const pist = i === 6, a = pist ? rnd(0, TAU) : base + i * TAU / 6 + rnd(-.25, .25);
     const len = L * (pist ? 0.78 : rnd(0.55, 0.68)), spread = pist ? 0.12 : rnd(0.28, 0.42);
     const ca = Math.cos(a), sa = Math.sin(a);
-    const at = t => { const r = spread * len * t * t, z = len * t * (1 - 0.15 * t); return [ca * r, sa * r, z]; };
+    const at = t => { const r = spread * len * t * t, z = len * t * (1 - 0.15 * t); return new Array(ca * r, sa * r, z); };
     for (let k = 0; k < 520; k++) {
       const t = rand(), p = at(t), j = 0.007 * L;
-      const c = pist ? [0.72, 0.8, 0.42] : mix3([0.80, 0.86, 0.36], [0.97, 0.80, 0.2], t);
+      const c = pist ? new Array(0.72, 0.8, 0.42) : mix3(new Array(0.80, 0.86, 0.36), new Array(0.97, 0.80, 0.2), t);
       const sh = rnd(0.7, 1.15);
-      put(PTS, fr.pt([p[0] + rnd(-j, j), p[1] + rnd(-j, j), p[2] + rnd(-j, j)]), c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+      put(PTS, fr.pt(new Array(p[0] + rnd(-j, j), p[1] + rnd(-j, j), p[2] + rnd(-j, j))), c.map(x => Math.min(1, x * sh)), new Array(0, 0, 0), rand(), 0);
     }
-    const tip = at(1), t0 = at(0.96), ax = norm([tip[0] - t0[0], tip[1] - t0[1], tip[2] - t0[2]]);
-    const side = norm(cross(ax, [ca, sa, 0.3]));
+    const tip = at(1), t0 = at(0.96), ax = norm(new Array(tip[0] - t0[0], tip[1] - t0[1], tip[2] - t0[2]));
+    const side = norm(cross(ax, new Array(ca, sa, 0.3)));
     for (let k = 0; k < (pist ? 160 : 420); k++) {
       const s = rnd(-1, 1), th = rnd(0, TAU), rr = (pist ? 0.022 : 0.02) * L * Math.sqrt(1 - s * s);
       const along = pist ? ax : side, o2 = cross(along, pist ? side : ax), hl = (pist ? 0.02 : 0.075) * L;
-      const p = [0, 1, 2].map(q => tip[q] + along[q] * s * hl + (o2[q] * Math.cos(th) + (pist ? side[q] : ax[q]) * Math.sin(th)) * rr);
-      const c = pist ? [0.45, 0.5, 0.22] : mix3([0.55, 0.2, 0.05], [0.9, 0.5, 0.15], rand());
-      put(PTS, fr.pt(p), c, [0, 0, 0], rand(), 0);
+      const p = new Array(0, 1, 2).map(q => tip[q] + along[q] * s * hl + (o2[q] * Math.cos(th) + (pist ? side[q] : ax[q]) * Math.sin(th)) * rr);
+      const c = pist ? new Array(0.45, 0.5, 0.22) : mix3(new Array(0.55, 0.2, 0.05), new Array(0.9, 0.5, 0.15), rand());
+      put(PTS, fr.pt(p), c, new Array(0, 0, 0), rand(), 0);
     }
   }
 }
@@ -181,12 +181,3 @@ function addLily(center, axis, L, opts = {}) {
 
 function addLeaf(origin, axis, az, L) {
   const fr = frame(origin, axis);
-  addPetal(fr, { L, W: L * 0.13, az, phi0: rnd(0.9, 1.3), a1: rnd(0.2, 0.6), a2: rnd(0, 0.5), tw: rnd(-.5, .5), bend: rnd(-.1, .1), k: 0.5, ruf: 0.05, fr: 9, ph: rnd(0, TAU) }, 'leaf', 6500, 160);
-}
-
-function addBud(center, axis, L) {
-  const fr = frame(center, axis);
-  for (let i = 0; i < 9000; i++) {
-    const s = rand(), th = rnd(0, TAU), rib = Math.cos(3 * th);
-    const rad = 0.17 * L * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.72)), 0.8) * (1 + 0.1 * rib);
-    const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), s * L]);
