@@ -255,7 +255,7 @@ function buildScene() {
 }
 buildScene();
 
-const VS = 
+const VS = `
 attribute vec3 aPos, aCol, aVec; attribute vec2 aSF;
 uniform mat3 uR; uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair;
 varying vec4 vC;
@@ -279,7 +279,7 @@ void main(){
   gl_Position = vec4(q.x*uF/uAsp, (q.y + 0.22)*uF, (-q.z*0.15 - uBias)*w, w);
   gl_PointSize = uPs * 6.0 / w;
   vC = vec4(aCol, uAlpha * (1.0 - 0.45*tip));
-};
+}`;
 const FS = precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vC; };
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
 const prog = gl.createProgram();
